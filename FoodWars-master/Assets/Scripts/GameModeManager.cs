@@ -32,6 +32,14 @@ public class GameModeManager : MonoBehaviour
         SceneManager.LoadScene("CharacterSelectScene");
     }
 
+    public void StartOnlineMode()
+    {
+        PlayerPrefs.SetInt("GameMode", 3);
+        PlayerPrefs.Save();
+
+        SceneManager.LoadScene("OnlineLobby");
+    }
+
     GameObject MakeImage(Transform parent, string name, Color color)
     {
         var go = new GameObject(name);

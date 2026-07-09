@@ -41,15 +41,13 @@ public class GameManager : MonoBehaviour
         foreach (var p in players)
         {
             if (p.isPlayer1) p1Health = p.GetComponent<Health>();
-            else             p2Health = p.GetComponent<Health>();
+            else p2Health = p.GetComponent<Health>();
         }
     }
 
     void HandlePlayerDeath(Health deadPlayer)
     {
-        if (gameEnded)
-            return;
-
+        if (gameEnded) return;
         PlayerController player = deadPlayer.GetComponent<PlayerController>();
 
         if (player == null)
@@ -81,15 +79,9 @@ public class GameManager : MonoBehaviour
             PlayerPrefs.SetInt("TournamentLevel", nextLevel);
             PlayerPrefs.Save();
 
-            string[] levels = {
-                "Level1_Habitacion", "Level2_MarPlatform", "Level3_Jardin",
-                "Level4_Desierto", "Level5"
-            };
+            string[] levels = {"Level1_Habitacion", "Level2_MarPlatform", "Level3_Jardin","Level4_Desierto", "Level5"};
 
-            if (nextLevel < levels.Length)
-            {
-                SceneManager.LoadScene(levels[nextLevel]);
-            }
+            if (nextLevel < levels.Length) SceneManager.LoadScene(levels[nextLevel]);
             else
             {
                 int p1Wins = PlayerPrefs.GetInt("TournamentWins_P1", 0);
