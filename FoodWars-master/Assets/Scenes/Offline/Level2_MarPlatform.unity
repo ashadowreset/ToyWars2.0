@@ -7825,6 +7825,10 @@ PrefabInstance:
       value: Sound Manager
       objectReference: {fileID: 0}
     - target: {fileID: 6469767077326906064, guid: 653f27fa5cf5add478917ef46c575b22, type: 3}
+      propertyPath: Loop
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6469767077326906064, guid: 653f27fa5cf5add478917ef46c575b22, type: 3}
       propertyPath: m_Volume
       value: 0.5
       objectReference: {fileID: 0}
@@ -7832,6 +7836,10 @@ PrefabInstance:
       propertyPath: m_Resource
       value: 
       objectReference: {fileID: 8300000, guid: d25156a2710cd64488186c457f761042, type: 3}
+    - target: {fileID: 6469767077326906064, guid: 653f27fa5cf5add478917ef46c575b22, type: 3}
+      propertyPath: m_PlayOnAwake
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

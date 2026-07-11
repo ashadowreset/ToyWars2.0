@@ -2631,7 +2631,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6469767077326906064, guid: 653f27fa5cf5add478917ef46c575b22, type: 3}
       propertyPath: Loop
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6469767077326906064, guid: 653f27fa5cf5add478917ef46c575b22, type: 3}
       propertyPath: m_Volume
@@ -2643,7 +2643,7 @@ PrefabInstance:
       objectReference: {fileID: 8300000, guid: 02709426c35b725418cd6cd500a7ad13, type: 3}
     - target: {fileID: 6469767077326906064, guid: 653f27fa5cf5add478917ef46c575b22, type: 3}
       propertyPath: m_PlayOnAwake
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
