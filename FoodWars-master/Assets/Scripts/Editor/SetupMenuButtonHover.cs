@@ -75,6 +75,7 @@ public static class SetupMenuButtonHover
     [MenuItem("FoodWars/Setup Hover Botones Menu")]
     public static void RunSetup()
     {
+        if (EditorApplication.isPlaying) return;
         var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         Debug.Log($"[MenuHover] Escena activa: '{scene.name}'");
 

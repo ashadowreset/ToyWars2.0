@@ -5,137 +5,220 @@ using UnityEngine;
 public class OnlineCharacterSpawner : NetworkBehaviour
 {
     [Header("Characters")]
-    public NetworkPrefabRef[] characterPrefabs;
+    [SerializeField] private NetworkPrefabRef[] characterPrefabs;
 
     [Header("Spawn Points")]
-    public Transform player1Spawn;
-    public Transform player2Spawn;
-
-    private NetworkRunner runner;
-
-    // Jugadores cuyo personaje ya fue creado.
-    private readonly HashSet<PlayerRef> spawnedPlayers = new HashSet<PlayerRef>();
-    private bool spawnCompleted;
+    [SerializeField]
+    private Transform player1Spawn;
+    [SerializeField]
+    private Transform player2Spawn;
+    private readonly HashSet<PlayerRef> spawnedPlayers = new();
+    private int player1CharacterIndex = -1;
+    private int player2CharacterIndex = -1;
+    private bool charactersSelected;
+    private bool spawnFinished;
 
     public override void Spawned()
     {
-        runner = Runner;
-        if (runner == null)
-        {
-            Debug.LogError("OnlineCharacterSpawner no tiene NetworkRunner.");
+        if (!Object.HasStateAuthority)
             return;
+
+        ValidateConfiguration();
+
+        Debug.Log(
+            $"[SPAWNER] Spawner activo | " +
+            $"Scene: {gameObject.scene.name} | " +
+            $"Position: {transform.position}"
+        );
+
+        if (player1Spawn != null)
+        {
+            Debug.Log(
+                $"[SPAWNER] Player 1 Spawn | " +
+                $"World Position: {player1Spawn.position} | " +
+                $"Local Position: {player1Spawn.localPosition}"
+            );
         }
 
-        if (OnlinePlayerManager.Instance == null)
+        if (player2Spawn != null)
         {
-            Debug.LogError("No existe OnlinePlayerManager.");
-            return;
+            Debug.Log(
+                $"[SPAWNER] Player 2 Spawn | " +
+                $"World Position: {player2Spawn.position} | " +
+                $"Local Position: {player2Spawn.localPosition}"
+            );
         }
-        if (!runner.IsServer) return;
-        Debug.Log("OnlineCharacterSpawner iniciado. " + "Esperando datos de jugadores...");
     }
 
     public override void FixedUpdateNetwork()
     {
-        if (runner == null) return;
-        if (!runner.IsServer) return;
-        if (spawnCompleted) return;
-        TrySpawnPlayers();
-    }
-
-    private void TrySpawnPlayers()
-    {
-        if (OnlinePlayerManager.Instance == null) return;
-        int activePlayerCount = 0;
-        int spawnedPlayerCount = 0;
-        if (characterPrefabs == null ||characterPrefabs.Length == 0)
-        {
-            Debug.LogError("No hay Character Prefabs configurados.");
-            spawnCompleted = true;
+        if (!Object.HasStateAuthority)
             return;
-        }
-        foreach (PlayerRef player in runner.ActivePlayers)
+
+        if (spawnFinished)
+            return;
+
+        if (!ValidateConfiguration())
+            return;
+
+        SelectCharactersIfNeeded();
+
+        foreach (PlayerRef player in Runner.ActivePlayers)
         {
-            activePlayerCount++;
-            // Ya fue creado anteriormente.
             if (spawnedPlayers.Contains(player))
-            {
-                spawnedPlayerCount++;
                 continue;
-            }
-            PlayerNetworkData data = OnlinePlayerManager.Instance.GetPlayerData(runner,player);
-            // Los datos todavía pueden estar replicándose.
-            if (data == null) continue;
-            if (data.CharacterIndex < 0 || data.CharacterIndex >= characterPrefabs.Length) continue;
-            if (characterPrefabs[data.CharacterIndex] == default)
-            {
-                Debug.LogError($"El personaje {data.CharacterIndex} " + "no tiene NetworkPrefab asignado.");
-                continue;
-            }
-            Transform spawnPoint = GetSpawnPoint(data.PlayerNumber);
-            if (spawnPoint == null)
-            {
-                Debug.LogError($"No existe Spawn Point para " + $"PlayerNumber {data.PlayerNumber}.");
-                continue;
-            }
-            SpawnPlayer(player,data,spawnPoint);
-            if (spawnedPlayers.Contains(player)) spawnedPlayerCount++;
+
+            int slot = spawnedPlayers.Count;
+
+            if (slot >= 2)
+                break;
+
+            SpawnPlayer(player, slot);
         }
-        // Para tu juego actual esperamos exactamente 2 jugadores.
-        if (activePlayerCount == 2 && spawnedPlayerCount == 2)
+
+        if (spawnedPlayers.Count >= 2)
         {
-            spawnCompleted = true;
-            Debug.Log("Todos los personajes online fueron creados.");
+            spawnFinished = true;
+
+            Debug.Log(
+                "[SPAWNER] Todos los jugadores fueron creados."
+            );
         }
     }
 
-    private void SpawnPlayer(PlayerRef player,PlayerNetworkData data,Transform spawnPoint)
+    private bool ValidateConfiguration()
     {
-        if (spawnedPlayers.Contains(player)) return;
-        NetworkPrefabRef selectedPrefab = characterPrefabs[data.CharacterIndex];
-        NetworkObject obj = runner.Spawn( selectedPrefab,spawnPoint.position,spawnPoint.rotation,player);
+        if (characterPrefabs == null ||
+            characterPrefabs.Length < 2)
+        {
+            Debug.LogError(
+                "[SPAWNER] Se necesitan al menos 2 Character Prefabs."
+            );
+
+            return false;
+        }
+
+        if (player1Spawn == null)
+        {
+            Debug.LogError(
+                "[SPAWNER] Player 1 Spawn no está asignado."
+            );
+
+            return false;
+        }
+
+        if (player2Spawn == null)
+        {
+            Debug.LogError(
+                "[SPAWNER] Player 2 Spawn no está asignado."
+            );
+
+            return false;
+        }
+
+        return true;
+    }
+
+    private void SelectCharactersIfNeeded()
+    {
+        if (charactersSelected)
+            return;
+
+        player1CharacterIndex =
+            Random.Range(0, characterPrefabs.Length);
+
+        do
+        {
+            player2CharacterIndex =
+                Random.Range(0, characterPrefabs.Length);
+        }
+        while (
+            player2CharacterIndex == player1CharacterIndex &&
+            characterPrefabs.Length > 1
+        );
+
+        charactersSelected = true;
+
+        Debug.Log(
+            $"[SPAWNER] Personajes elegidos | " +
+            $"P1: {player1CharacterIndex} | " +
+            $"P2: {player2CharacterIndex}"
+        );
+    }
+
+    private void SpawnPlayer(PlayerRef player, int slot)
+    {
+        bool isPlayerOne = slot == 0;
+
+        int selectedIndex = isPlayerOne
+            ? player1CharacterIndex
+            : player2CharacterIndex;
+
+        Transform spawnPoint = isPlayerOne
+            ? player1Spawn
+            : player2Spawn;
+
+        NetworkPrefabRef prefab =
+            characterPrefabs[selectedIndex];
+
+        Vector3 spawnPosition = spawnPoint.position;
+        Quaternion spawnRotation = spawnPoint.rotation;
+
+        Debug.Log(
+            $"[SPAWNER] Creando Player {player.PlayerId} | " +
+            $"Slot: {slot + 1} | " +
+            $"Character: {selectedIndex} | " +
+            $"Spawn: {spawnPoint.name} | " +
+            $"Position: {spawnPosition}"
+        );
+
+        NetworkObject obj = Runner.Spawn(
+            prefab,
+            spawnPosition,
+            spawnRotation,
+            player
+        );
+
         if (obj == null)
         {
-            Debug.LogError($"No se pudo crear personaje para {player}.");
+            Debug.LogError(
+                $"[SPAWNER] No se pudo crear Player {player.PlayerId}"
+            );
+
             return;
         }
-        // Desde este momento PlayerObject representa
-        // exclusivamente al personaje jugable.
-        runner.SetPlayerObject(player,obj);
+
+        Debug.Log(
+            $"[SPAWNER] Player creado | " +
+            $"Nombre: {obj.name} | " +
+            $"Posición solicitada: {spawnPosition} | " +
+            $"Posición real: {obj.transform.position}"
+        );
+
+        Runner.SetPlayerObject(player, obj);
+
         SetupPlayer(obj.gameObject);
+
         spawnedPlayers.Add(player);
-        Debug.Log($"Personaje creado para Player {player.PlayerId}. " + $"CharacterIndex: {data.CharacterIndex}. " + $"PlayerNumber: {data.PlayerNumber}.");
     }
-    private Transform GetSpawnPoint(int playerNumber)
-    {
-        switch (playerNumber)
-        {
-            case 1:
-                return player1Spawn;
-            case 2:
-                return player2Spawn;
-            default:
-                return null;
-        }
-    }
+
     private void SetupPlayer(GameObject playerObj)
     {
-        if (playerObj == null) return;
-        playerObj.transform.localScale = Vector3.one;
-        if (playerObj.TryGetComponent<Rigidbody>(out Rigidbody rb))
+        playerObj.tag = "Player";
+
+        if (playerObj.TryGetComponent(out Rigidbody rb))
         {
             rb.isKinematic = false;
             rb.useGravity = true;
+
             rb.linearVelocity = Vector3.zero;
             rb.angularVelocity = Vector3.zero;
         }
-        playerObj.tag = "Player";
-        OnlinePlayerController controller = playerObj.GetComponent<OnlinePlayerController>();
-        if (controller == null)
+
+        if (playerObj.TryGetComponent(
+            out OnlinePlayerController controller))
         {
-            Debug.LogError($"{playerObj.name} no tiene OnlinePlayerController.");
-            return;
+            controller.IsAIControlled = false;
         }
-        controller.IsAIControlled = false;
     }
 }

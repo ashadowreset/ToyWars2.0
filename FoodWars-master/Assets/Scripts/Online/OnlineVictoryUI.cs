@@ -25,7 +25,6 @@ public class OnlineVictoryUI : MonoBehaviour
     {
         if (gameManager == null) gameManager = FindFirstObjectByType<OnlineGameManager>();
     }
-
     private void Update()
     {
         if (victoryShown) return;
@@ -34,6 +33,9 @@ public class OnlineVictoryUI : MonoBehaviour
             gameManager = FindFirstObjectByType<OnlineGameManager>();
             return;
         }
+        // Todavía no fue inicializado por Fusion
+        if (gameManager.Object == null) return;
+        if (!gameManager.Object.IsValid) return;
         if (!gameManager.GameEnded) return;
         if (gameManager.WinnerPlayer == PlayerRef.None) return;
         ShowVictory(gameManager.WinnerPlayer);

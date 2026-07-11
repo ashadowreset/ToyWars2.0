@@ -61,24 +61,18 @@ public class GamepadCursorManager : MonoBehaviour
     void Update()
     {
         string sceneName = SceneManager.GetActiveScene().name;
-        bool isGameplay = (sceneName.StartsWith("Level") && sceneName != "LevelSelector") || sceneName == "LudmilaScene";
+        bool isGameplay = (sceneName.StartsWith("Level") && sceneName != "LevelSelector") || sceneName.StartsWith("OnlineLevel") || sceneName == "LudmilaScene";
 
         if (isGameplay)
         {
             _canvas.enabled = false;
             return;
         }
-
         _canvas.enabled = true;
-
-        if (EventSystem.current != null && EventSystem.current.sendNavigationEvents)
-            EventSystem.current.sendNavigationEvents = false;
-
+        if (EventSystem.current != null && EventSystem.current.sendNavigationEvents) EventSystem.current.sendNavigationEvents = false;
         if (Time.frameCount % 120 == 0) RefreshCursors();
-
         TickCursor(_c1);
         TickCursor(_c2);
-
         lastMousePos = Input.mousePosition;
     }
 
@@ -111,7 +105,6 @@ public class GamepadCursorManager : MonoBehaviour
         _canvas.sortingOrder = 9999;
         go.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
         go.AddComponent<GraphicRaycaster>();
-        DontDestroyOnLoad(go);
 
         _c1 = CreateCursorData("Cursor_P1", true,
             p1MouseColor, p1GamepadColor,
@@ -214,18 +207,11 @@ public class GamepadCursorManager : MonoBehaviour
                 c.image.color = c.colorKB;
             }
         }
-
-        if (inputDetected)
-        {
-            c.lastInputTime = Time.time;
-        }
-
+        if (inputDetected) c.lastInputTime = Time.time;
         bool shouldBeVisible = (Time.time - c.lastInputTime) < autoHideTime;
         c.image.enabled = shouldBeVisible;
         c.rect.anchoredPosition = pos;
-
         if (!shouldBeVisible) return;
-
         var pointerData = new PointerEventData(EventSystem.current) { position = pos };
         var results = new List<RaycastResult>();
         EventSystem.current?.RaycastAll(pointerData, results);
@@ -233,10 +219,8 @@ public class GamepadCursorManager : MonoBehaviour
         GameObject newHovered = results.Count > 0 ? results[0].gameObject : null;
         if (newHovered != c.hoveredGo)
         {
-            if (c.hoveredGo != null)
-                ExecuteEvents.ExecuteHierarchy(c.hoveredGo, pointerData, ExecuteEvents.pointerExitHandler);
-            if (newHovered != null)
-                ExecuteEvents.ExecuteHierarchy(newHovered, pointerData, ExecuteEvents.pointerEnterHandler);
+            if (c.hoveredGo != null) ExecuteEvents.ExecuteHierarchy(c.hoveredGo, pointerData, ExecuteEvents.pointerExitHandler);
+            if (newHovered != null) ExecuteEvents.ExecuteHierarchy(newHovered, pointerData, ExecuteEvents.pointerEnterHandler);
             c.hoveredGo = newHovered;
         }
 
@@ -261,8 +245,7 @@ public class GamepadCursorManager : MonoBehaviour
         if (back)
         {
             var backBtn = GameObject.Find("GobackButton") ?? GameObject.Find("BackButton");
-            if (backBtn != null)
-                ExecuteEvents.ExecuteHierarchy(backBtn, pointerData, ExecuteEvents.pointerClickHandler);
+            if (backBtn != null) ExecuteEvents.ExecuteHierarchy(backBtn, pointerData, ExecuteEvents.pointerClickHandler);
         }
     }
 

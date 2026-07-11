@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6613877884678411180
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3468757392063810927}
+  - component: {fileID: 6274971282746722463}
+  - component: {fileID: 570054838796454524}
+  m_Layer: 0
+  m_Name: SpawnerManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3468757392063810927
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6613877884678411180}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6274971282746722463
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6613877884678411180}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edd1da33e10fa814db9a1a5758fbc5d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OnlineCharacterSpawner
+  characterPrefabs:
+  - RawGuidValue: b7e3e3da358de38479b0625abca98d3e
+  - RawGuidValue: 5d99359264088774c83cc0ed7ba3c183
+  - RawGuidValue: d91160ed521cf6045a518b0bc4c08ec3
+  - RawGuidValue: 199e38bd5748b094d8bf59dde2b5ed71
+  - RawGuidValue: e539c47edfcf4554785e0284186a5e7b
+  - RawGuidValue: c20e207257252304b94d6b14eae644f2
+  - RawGuidValue: 85ce27cc792512d40a7c348ceaf7996d
+  - RawGuidValue: 6c379e731424ca041b7b381b541b1f8e
+  - RawGuidValue: 0be69aca5856f4e4a9ab5440bccf1667
+  - RawGuidValue: c787c57814c78694cb98554c0a8d701b
+  - RawGuidValue: a711cc3835abf2f4b8ee5bcdeb63e1d9
+  - RawGuidValue: aa29736bcf2bcea42b4ca10d253f6be2
+  player1Spawn: {fileID: 0}
+  player2Spawn: {fileID: 0}
+--- !u!114 &570054838796454524
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6613877884678411180}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -1552182283, guid: e725a070cec140c4caffb81624c8c787, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Fusion.Runtime.dll::Fusion.NetworkObject
+  SortKey: 2337650098
+  SendPriority: 1
+  EnableInterpolation: 1
+  Flags: 262146
+  NestedObjects: []
+  NetworkedBehaviours:
+  - {fileID: 6274971282746722463}
+  ForceRemoteRenderTimeframe: 0

@@ -15,47 +15,53 @@ EditorBuildSettings:
     path: Assets/Scenes/GameModeSelectScene.unity
     guid: b2319f9af08830740bdc62cf59c5599e
   - enabled: 1
+    path: Assets/Scenes/Online/OnlineLobby.unity
+    guid: 1e71902467641c34b9ac4ab3ec57eab8
+  - enabled: 1
     path: Assets/Scenes/CharacterSelectScene.unity
     guid: df731798d3eeff744a2a2a7075fce854
   - enabled: 1
     path: Assets/Scenes/LevelSelector.unity
     guid: c59a7d38ce70c6e459dc2ccb87ca22d8
   - enabled: 1
-    path: Assets/Scenes/Level1_Habitacion.unity
+    path: Assets/Scenes/Offline/Level1_Habitacion.unity
     guid: 522b219140310c146872c3f8350bf756
   - enabled: 1
-    path: Assets/Scenes/Level2_MarPlatform.unity
+    path: Assets/Scenes/Offline/Level2_MarPlatform.unity
     guid: c2e245b5736ea7c449aa4491524653cd
   - enabled: 1
-    path: Assets/Scenes/Level3_Jardin.unity
+    path: Assets/Scenes/Offline/Level3_Jardin.unity
     guid: 9a148ce4110d76446b0835dea0fe9526
   - enabled: 1
-    path: Assets/Scenes/Level4_Desierto.unity
+    path: Assets/Scenes/Offline/Level4_Desierto.unity
     guid: ffe52570a3c3611448512fe396e09ca0
   - enabled: 1
-    path: Assets/Scenes/Level5.unity
+    path: Assets/Scenes/Offline/Level5.unity
     guid: 9404a2364ff25fb4781f607615941ba3
   - enabled: 1
     path: Assets/Scenes/VictoryScreen.unity
     guid: 4216661a9930a48419acaad97cda498b
-  - enabled: 0
-    path: Assets/Scenes/Level1.unity
-    guid: 55d7370fe72cae54b9b849f8117f92a7
-  - enabled: 0
-    path: Assets/Scenes/Level2.unity
-    guid: ecd3dde803dcde6468292bbb0268c3c3
-  - enabled: 0
-    path: Assets/Scenes/Level3.unity
-    guid: b268effbdc8bd2740bbe31b506274a86
-  - enabled: 0
-    path: Assets/Scenes/Level1.unity
-    guid: 55d7370fe72cae54b9b849f8117f92a7
   - enabled: 1
     path: Assets/Photon/FusionDemos/Fusion-Intro-Shared/Scenes/FusionIntroShared.unity
     guid: 0c93e24ebcb1fed489eeaf2f36cfb925
   - enabled: 1
     path: Assets/Photon/FusionMenu/FusionSampleMenu.unity
     guid: 74c3b330900a03442806ce69f1fe5955
+  - enabled: 1
+    path: Assets/Scenes/Online/OnlineLevel1_Habitacion.unity
+    guid: 46806bbac6eac534ca7da3e9d4fac10f
+  - enabled: 1
+    path: Assets/Scenes/Online/OnlineLevel2_MarPlatform.unity
+    guid: 1b1a584de71fc8e43a70f1beb79fc96b
+  - enabled: 1
+    path: Assets/Scenes/Online/OnlineLevel3_Jardin.unity
+    guid: 8333ecfba5d8cf0409aa8689ee69d97a
+  - enabled: 1
+    path: Assets/Scenes/Online/OnlineLevel4_Desierto.unity
+    guid: 3c5176a1dd7613a42be12d8457677b33
+  - enabled: 1
+    path: Assets/Scenes/Online/OnlineLevel5.unity
+    guid: d95b09cf5c6f41543a069aa7385985ab
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

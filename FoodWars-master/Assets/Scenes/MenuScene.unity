@@ -2801,58 +2801,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1351871228}
   m_CullTransparentMesh: 1
---- !u!1 &1353890917
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1353890919}
-  - component: {fileID: 1353890918}
-  m_Layer: 0
-  m_Name: GamepadCursorManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1353890918
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1353890917}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8985f483f5dfe8642a38f0a9905ed70d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GamepadCursorManager
-  cursorSize: 80
-  cursorSprite: {fileID: 21300000, guid: 4d8cfbed96231474b89fdb8ee36da642, type: 3}
-  p1MouseColor: {r: 0.1, g: 0.9, b: 0.1, a: 0.95}
-  p1GamepadColor: {r: 0.1, g: 0.4, b: 1, a: 0.95}
-  p2KeyboardColor: {r: 1, g: 0.9, b: 0.1, a: 0.95}
-  p2GamepadColor: {r: 0.9, g: 0.1, b: 0.1, a: 0.95}
-  moveSpeed: 900
-  autoHideTime: 2.5
---- !u!4 &1353890919
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1353890917}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1439915104
 GameObject:
   m_ObjectHideFlags: 0
@@ -3024,6 +2972,67 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1506513359}
   m_CullTransparentMesh: 1
+--- !u!1001 &1598347689
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3580667322752993189, guid: 675c29a35fa2f114885cbdbac4130227, type: 3}
+      propertyPath: m_Name
+      value: GamepadCursorManager
+      objectReference: {fileID: 0}
+    - target: {fileID: 3580667322752993189, guid: 675c29a35fa2f114885cbdbac4130227, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4119367918790454005, guid: 675c29a35fa2f114885cbdbac4130227, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -6.18511
+      objectReference: {fileID: 0}
+    - target: {fileID: 4119367918790454005, guid: 675c29a35fa2f114885cbdbac4130227, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4119367918790454005, guid: 675c29a35fa2f114885cbdbac4130227, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 20.98675
+      objectReference: {fileID: 0}
+    - target: {fileID: 4119367918790454005, guid: 675c29a35fa2f114885cbdbac4130227, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4119367918790454005, guid: 675c29a35fa2f114885cbdbac4130227, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4119367918790454005, guid: 675c29a35fa2f114885cbdbac4130227, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4119367918790454005, guid: 675c29a35fa2f114885cbdbac4130227, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4119367918790454005, guid: 675c29a35fa2f114885cbdbac4130227, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4119367918790454005, guid: 675c29a35fa2f114885cbdbac4130227, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4119367918790454005, guid: 675c29a35fa2f114885cbdbac4130227, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 675c29a35fa2f114885cbdbac4130227, type: 3}
 --- !u!224 &1619081731 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3551534237087900825, guid: 0adeb7dd6335d0648929ff82816edc58, type: 3}
@@ -3793,4 +3802,4 @@ SceneRoots:
   - {fileID: 832575519}
   - {fileID: 36098068}
   - {fileID: 451302729}
-  - {fileID: 1353890919}
+  - {fileID: 1598347689}

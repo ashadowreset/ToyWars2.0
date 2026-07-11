@@ -135,7 +135,7 @@ public class OnlinePlayerController : NetworkBehaviour
         // FÍSICA
         // =========================
         CheckGround();
-        ApplyExtraGravity();
+        //ApplyExtraGravity();
         ApplyMovement();
         RotateTowardMovement();
         // =========================
@@ -348,13 +348,10 @@ public class OnlinePlayerController : NetworkBehaviour
 
     void RotateTowardMovement()
     {
-        Vector3 rotDir = (IsAIControlled && aiLookDir.sqrMagnitude > 0.01f)
-            ? aiLookDir
-            : moveDir;
+        Vector3 rotDir = (IsAIControlled && aiLookDir.sqrMagnitude > 0.01f) ? aiLookDir : moveDir;
         if (rotDir.sqrMagnitude < 0.01f) return;
         Quaternion target = Quaternion.LookRotation(rotDir, Vector3.up);
-        transform.rotation = Quaternion.Slerp(transform.rotation, target,
-            Time.fixedDeltaTime * rotationSpeed * 3f);
+        transform.rotation = Quaternion.Slerp(transform.rotation, target, Time.fixedDeltaTime * rotationSpeed * 3f);
     }
 
     public void ForceEquipWeapon(GameObject weaponObj)

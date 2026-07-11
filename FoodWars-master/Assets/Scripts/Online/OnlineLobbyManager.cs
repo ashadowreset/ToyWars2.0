@@ -9,27 +9,24 @@ using UnityEngine.SceneManagement;
 public class OnlineLobbyManager : MonoBehaviour, INetworkRunnerCallbacks
 {
     [Header("Network")]
-    [SerializeField] private NetworkRunner runner;
+    private NetworkRunner runner => NetworkRunnerManager.Instance.Runner;
 
     [Header("UI")]
     [SerializeField] private TMP_InputField roomNameInput;
     [SerializeField] private TMP_Text statusText;
 
-    [Header("Scene")]
-    [SerializeField]
-    private string characterSelectScene = "OnlineCharacterSelect";
+    [Header("Online Levels")]
+    [SerializeField] private string[] onlineLevels;
 
     private bool isStartingGame;
-    private bool isLoadingCharacterSelect;
     private bool callbacksRegistered;
+    private bool matchStarted;
 
     private void Awake()
     {
-        FindRunner();
         if (runner == null)
         {
-            Debug.LogError("OnlineLobbyManager: No se encontró un NetworkRunner.");
-            SetStatus("Error de red");
+            Debug.LogError("No se encontró NetworkRunner.");
             return;
         }
         RegisterCallbacks();
@@ -40,227 +37,213 @@ public class OnlineLobbyManager : MonoBehaviour, INetworkRunnerCallbacks
     {
         UnregisterCallbacks();
     }
-
-    // =========================================================
-    // RUNNER
-    // =========================================================
-    private void FindRunner()
-    {
-        if (runner != null) return;
-        if (NetworkRunnerManager.Instance != null) runner = NetworkRunnerManager.Instance.Runner;
-        if (runner == null) runner = FindFirstObjectByType<NetworkRunner>();
-    }
-
     private void RegisterCallbacks()
     {
-        if (runner == null) return;
-        if (callbacksRegistered) return;
+        if (runner == null || callbacksRegistered) return;
         runner.AddCallbacks(this);
         callbacksRegistered = true;
     }
 
     private void UnregisterCallbacks()
     {
-        if (runner == null) return;
-        if (!callbacksRegistered) return;
+        if (runner == null || !callbacksRegistered) return;
         runner.RemoveCallbacks(this);
         callbacksRegistered = false;
     }
-    // =========================================================
+
+    //=========================================================
     // CREATE / JOIN
-    // =========================================================
+    //=========================================================
+
     public async void CreateRoom()
     {
         if (isStartingGame) return;
-        string roomName = GetRoomName();
-        await StartGame(GameMode.Host,roomName);
+        await StartGame(GameMode.Host);
     }
 
     public async void JoinRoom()
     {
         if (isStartingGame) return;
-        string roomName = GetRoomName();
-        await StartGame(GameMode.Client,roomName);
+        await StartGame(GameMode.Client);
     }
-
-    private string GetRoomName()
-    {
-        if (roomNameInput == null) return "Sala";
-        string roomName = roomNameInput.text;
-        if (string.IsNullOrWhiteSpace(roomName)) return "Sala";
-        return roomName.Trim();
-    }
-
-    private async Task StartGame(GameMode mode,string roomName)
+    private async Task StartGame(GameMode mode)
     {
         if (runner == null)
         {
-            FindRunner();
-            if (runner == null)
-            {
-                Debug.LogError("OnlineLobbyManager: Runner nulo.");
-                SetStatus("Error de red");
-                return;
-            }
+            Debug.LogError("NetworkRunner no disponible.");
+            return;
         }
-        if (isStartingGame) return;
         if (runner.IsRunning)
         {
-            Debug.LogWarning("OnlineLobbyManager: " + "El Runner ya está ejecutándose.");
             SetStatus("Ya conectado");
             return;
         }
         isStartingGame = true;
         SetStatus("Conectando...");
-        try
+        string roomName = "Sala";
+        if (roomNameInput != null && !string.IsNullOrWhiteSpace(roomNameInput.text)) roomName = roomNameInput.text.Trim();
+        NetworkSceneManagerDefault sceneManager = runner.GetComponent<NetworkSceneManagerDefault>();
+
+        if (sceneManager == null)
         {
-            StartGameArgs args = new StartGameArgs { GameMode = mode,SessionName = roomName,Scene = SceneRef.FromIndex(SceneManager.GetActiveScene().buildIndex), PlayerCount = 2 };
-            StartGameResult result = await runner.StartGame(args);
-            if (result.Ok) SetStatus(mode == GameMode.Host ? "Esperando jugador..." : "Conectado");
-            
-            else
-            {
-                Debug.LogError("No se pudo iniciar la sesión: " +result.ShutdownReason);
-                SetStatus("Error: " + result.ShutdownReason);
-            }
-        }
-        catch (System.Exception exception)
-        {
-            Debug.LogException(exception);
-            SetStatus("Error de conexión");
-        }
-        finally
-        {
+            Debug.LogError("El NetworkRunner no tiene NetworkSceneManagerDefault.");
             isStartingGame = false;
+            SetStatus("Error SceneManager");
+            return;
         }
-    }
-
-    // =========================================================
-    // PLAYER JOINED
-    // =========================================================
-    public void OnPlayerJoined(NetworkRunner runner,PlayerRef player)
-    {
-        Debug.Log($"Jugador conectado: {player.PlayerId}");
-        if (runner.IsServer)
+        StartGameArgs args = new StartGameArgs()
         {
-            if (OnlinePlayerManager.Instance == null)
-            {
-                Debug.LogError("OnlineLobbyManager: " + "No existe OnlinePlayerManager.");
-                return;
-            }
-            PlayerNetworkData existingData = OnlinePlayerManager.Instance.GetPlayerData(runner,player);
-            if (existingData == null) OnlinePlayerManager.Instance.SpawnPlayerData(runner,player);
-            else Debug.Log($"PlayerNetworkData ya existe para " + $"Player {player.PlayerId}.");
+            GameMode = mode,
+            SessionName = roomName,
+            PlayerCount = 2,
+            SceneManager = sceneManager
+        };
+        // SOLO EL HOST define la escena inicial.
+        if (mode == GameMode.Host) args.Scene = SceneRef.FromIndex(SceneManager.GetActiveScene().buildIndex);
+        
+        Debug.Log(
+            $"START GAME | " +
+            $"Mode: {mode} | " +
+            $"Scene: {SceneManager.GetActiveScene().name} | " +
+            $"SceneIndex: {SceneManager.GetActiveScene().buildIndex} | " +
+            $"RunnerID: {runner.GetInstanceID()} | " +
+            $"SceneManager: {sceneManager.GetInstanceID()}"
+        );
+
+        StartGameResult result = await runner.StartGame(args);
+        isStartingGame = false;
+
+        if (!result.Ok)
+        {
+            Debug.LogError($"START GAME ERROR | {result.ShutdownReason}");
+            SetStatus("Error");
+            return;
         }
-        int playerCount = CountActivePlayers(runner);
-        SetStatus($"Jugadores: {playerCount}/2");
-        Debug.Log($"Jugadores conectados: {playerCount}");
-        if (!runner.IsServer) return;
-        if (playerCount < 2) return;
-        if (isLoadingCharacterSelect) return;
-        LoadCharacterSelect();
+
+        Debug.Log(
+            $"START GAME OK | " +
+            $"Mode: {mode} | " +
+            $"IsServer: {runner.IsServer} | " +
+            $"IsSceneAuthority: {runner.IsSceneAuthority}"
+        );
+
+        SetStatus(
+            mode == GameMode.Host
+                ? "Esperando jugador..."
+                : "Conectado"
+        );
     }
 
-    private int CountActivePlayers(NetworkRunner runner)
+
+    //=========================================================
+    // MATCH
+    //=========================================================
+
+    public void OnPlayerJoined(NetworkRunner runner, PlayerRef player)
+    {
+        int players = CountPlayers(runner);
+        SetStatus($"Jugadores {players}/2");
+        if (!runner.IsServer) return;
+        if (matchStarted) return;
+        if (players < 2) return;
+        matchStarted = true;
+        LoadRandomLevel();
+    }
+
+    private int CountPlayers(NetworkRunner runner)
     {
         int count = 0;
-
-        foreach (PlayerRef player in runner.ActivePlayers)
+        foreach (PlayerRef p in runner.ActivePlayers)
             count++;
         return count;
     }
 
-    // =========================================================
-    // CHARACTER SELECT
-    // =========================================================
-    private void LoadCharacterSelect()
+    private void LoadRandomLevel()
     {
-        if (runner == null) return;
-        if (!runner.IsServer) return;
-        if (isLoadingCharacterSelect) return;
-        int sceneBuildIndex = FindSceneBuildIndex(characterSelectScene);
-
-        if (sceneBuildIndex < 0)
+        if (onlineLevels == null || onlineLevels.Length == 0)
         {
-            Debug.LogError($"No se encontró la escena " + $"'{characterSelectScene}' " + "en Build Settings.");
-            SetStatus("Error cargando selector");
+            Debug.LogError("No hay niveles configurados.");
             return;
         }
-        isLoadingCharacterSelect = true;
-        Debug.Log("Cargando selector de personajes: " +characterSelectScene);
-        runner.LoadScene(SceneRef.FromIndex(sceneBuildIndex));
+
+        int randomIndex = Random.Range(0, onlineLevels.Length);
+        int buildIndex = FindSceneBuildIndex(onlineLevels[randomIndex]);
+        if (buildIndex < 0)
+        {
+            Debug.LogError("Nivel no encontrado.");
+            return;
+        }
+        Debug.Log("Cargando: " + onlineLevels[randomIndex]);
+        runner.LoadScene(SceneRef.FromIndex(buildIndex),LoadSceneMode.Single);
     }
 
     private int FindSceneBuildIndex(string sceneName)
     {
-        for (int i = 0;i < SceneManager.sceneCountInBuildSettings;i++)
+        for (int i = 0; i < SceneManager.sceneCountInBuildSettings; i++)
         {
-            string scenePath = SceneUtility.GetScenePathByBuildIndex(i);
-            string currentSceneName = System.IO.Path.GetFileNameWithoutExtension(scenePath);
-            if (currentSceneName == sceneName) return i;
+            string path = SceneUtility.GetScenePathByBuildIndex(i);
+            string name = System.IO.Path.GetFileNameWithoutExtension(path);
+            if (name == sceneName) return i;
         }
+
         return -1;
     }
 
-    // =========================================================
-    // PLAYER LEFT
-    // =========================================================
-    public void OnPlayerLeft(NetworkRunner runner,PlayerRef player)
+    public void MainMenu()
     {
-        Debug.Log($"Jugador desconectado: " + $"{player.PlayerId}");
-        if (runner.IsServer && OnlinePlayerManager.Instance != null) OnlinePlayerManager.Instance.RemovePlayerData(runner,player);
-        int playerCount = CountActivePlayers(runner);
-        SetStatus($"Jugadores: {playerCount}/2");
+        SceneManager.LoadScene(0);
     }
 
-    // =========================================================
-    // STATUS
-    // =========================================================
-    private void SetStatus(string message)
+    private void SetStatus(string text)
     {
-        if (statusText != null) statusText.text = message;
+        if (statusText != null) statusText.text = text;
     }
 
-    // =========================================================
-    // NETWORK CALLBACKS
-    // =========================================================
-    public void OnInput(NetworkRunner runner,NetworkInput input) {}
-    public void OnInputMissing(NetworkRunner runner,PlayerRef player,NetworkInput input){}
-    public void OnShutdown(NetworkRunner runner,ShutdownReason shutdownReason)
+    //=========================================================
+    // CALLBACKS
+    //=========================================================
+
+    public void OnPlayerLeft(NetworkRunner runner, PlayerRef player)
     {
+        SetStatus($"Jugadores {CountPlayers(runner)}/2");
+    }
+
+    public void OnShutdown(NetworkRunner runner, ShutdownReason reason)
+    {
+        matchStarted = false;
         isStartingGame = false;
-        isLoadingCharacterSelect = false;
         SetStatus("Desconectado");
-        Debug.Log($"Runner cerrado: {shutdownReason}");
     }
+
     public void OnConnectedToServer(NetworkRunner runner)
     {
         SetStatus("Conectado");
     }
 
-    public void OnDisconnectedFromServer(NetworkRunner runner,NetDisconnectReason reason)
+    public void OnDisconnectedFromServer(NetworkRunner runner, NetDisconnectReason reason)
     {
+        matchStarted = false;
         isStartingGame = false;
-        isLoadingCharacterSelect = false;
         SetStatus("Desconectado");
-        Debug.LogWarning($"Desconectado del servidor: {reason}");
     }
-    public void OnConnectRequest(NetworkRunner runner,NetworkRunnerCallbackArgs.ConnectRequest request,byte[] token) {}
 
-    public void OnConnectFailed(NetworkRunner runner,NetAddress remoteAddress,NetConnectFailedReason reason)
+    public void OnConnectFailed(NetworkRunner runner, NetAddress remoteAddress, NetConnectFailedReason reason)
     {
         isStartingGame = false;
-        SetStatus($"Error de conexión: {reason}");
-        Debug.LogError($"Falló la conexión con " +$"{remoteAddress}: {reason}");
+        SetStatus("Error");
     }
-    public void OnUserSimulationMessage(NetworkRunner runner,SimulationMessagePtr message) {}
-    public void OnSessionListUpdated(NetworkRunner runner,List<SessionInfo> sessionList) {}
-    public void OnCustomAuthenticationResponse(NetworkRunner runner,Dictionary<string, object> data) {}
-    public void OnHostMigration(NetworkRunner runner,HostMigrationToken hostMigrationToken){}
-    public void OnReliableDataReceived(NetworkRunner runner,PlayerRef player,ReliableKey key,System.ReadOnlySpan<byte> data){}
-    public void OnReliableDataProgress(NetworkRunner runner,PlayerRef player,ReliableKey key,float progress){}
-    public void OnSceneLoadDone(NetworkRunner runner){}
-    public void OnSceneLoadStart(NetworkRunner runner){}
-    public void OnObjectEnterAOI(NetworkRunner runner,NetworkObject obj,PlayerRef player){}
-    public void OnObjectExitAOI(NetworkRunner runner,NetworkObject obj,PlayerRef player){}
+
+    public void OnInput(NetworkRunner runner, NetworkInput input) { }
+    public void OnInputMissing(NetworkRunner runner, PlayerRef player, NetworkInput input) { }
+    public void OnConnectRequest(NetworkRunner runner, NetworkRunnerCallbackArgs.ConnectRequest request, byte[] token) { }
+    public void OnUserSimulationMessage(NetworkRunner runner, SimulationMessagePtr message) { }
+    public void OnSessionListUpdated(NetworkRunner runner, List<SessionInfo> sessionList) { }
+    public void OnCustomAuthenticationResponse(NetworkRunner runner, Dictionary<string, object> data) { }
+    public void OnHostMigration(NetworkRunner runner, HostMigrationToken hostMigrationToken) { }
+    public void OnReliableDataReceived(NetworkRunner runner, PlayerRef player, ReliableKey key, System.ReadOnlySpan<byte> data) { }
+    public void OnReliableDataProgress(NetworkRunner runner, PlayerRef player, ReliableKey key, float progress) { }
+    public void OnSceneLoadStart(NetworkRunner runner) { }
+    public void OnSceneLoadDone(NetworkRunner runner) { }
+    public void OnObjectEnterAOI(NetworkRunner runner, NetworkObject obj, PlayerRef player) { }
+    public void OnObjectExitAOI(NetworkRunner runner, NetworkObject obj, PlayerRef player) { }
 }
